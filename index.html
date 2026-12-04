@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who Is Jesus? — Evan Riley L. Calupig</title>
+  <style>
+    :root {
+      --color-primary: hsl(175, 50%, 90%);
+      --color-secondary: hsl(175, 50%, 10%);
+      --color-tertiary: hsl(115, 80%, 20%);
+      --color-accent: hsl(235, 80%, 20%);
+    }
+
+    .dark {
+      --color-primary: hsl(175, 50%, 10%);
+      --color-secondary: hsl(175, 50%, 90%);
+      --color-tertiary: hsl(115, 80%, 80%);
+      --color-accent: hsl(235, 80%, 80%);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background-color: var(--color-primary);
+      color: var(--color-secondary);
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      line-height: 1.75;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--color-tertiary);
+      background: radial-gradient(
+        circle,
+        color-mix(in hsl, var(--color-accent) 22%, transparent) 0%,
+        transparent 70%
+      );
+      pointer-events: none;
+      z-index: 50;
+      transform: translate3d(-100px, -100px, 0);
+      transition:
+        width 0.2s ease,
+        height 0.2s ease,
+        border-color 0.2s ease;
+      mix-blend-mode: normal;
+    }
+
+    #cursor-glow.hovering {
+      width: 54px;
+      height: 54px;
+      border-color: var(--color-accent);
+    }
+
+    @media (hover: none) {
+      #cursor-glow {
+        display: none;
+      }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: color-mix(in hsl, var(--color-primary) 78%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid color-mix(in hsl, var(--color-accent) 35%, transparent);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--color-accent);
+      letter-spacing: 0.04em;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--color-tertiary);
+      box-shadow: 0 0 10px var(--color-tertiary);
+      animation: beacon 2.2s ease-in-out infinite;
+    }
+
+    @keyframes beacon {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.45);
+        opacity: 0.55;
+      }
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    button,
+    select {
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.36rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid color-mix(in hsl, var(--color-accent) 55%, transparent);
+      background-color: color-mix(in hsl, var(--color-primary) 70%, transparent);
+      color: var(--color-secondary);
+      cursor: pointer;
+      transition:
+        transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    select {
+      max-width: 190px;
+    }
+
+    button:hover,
+    select:hover {
+      border-color: var(--color-tertiary);
+      color: var(--color-tertiary);
+      box-shadow: 0 0 14px color-mix(in hsl, var(--color-tertiary) 25%, transparent);
+    }
+
+    button.active {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--color-primary);
+      box-shadow: 0 4px 16px color-mix(in hsl, var(--color-accent) 35%, transparent);
+    }
+
+    .volume {
+      width: 64px;
+      accent-color: var(--color-tertiary);
+      cursor: pointer;
+    }
+
+    #wave-canvas {
+      width: 56px;
+      height: 22px;
+      display: block;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background-color: transparent;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-accent), var(--color-tertiary));
+      box-shadow: 0 0 8px var(--color-tertiary);
+      transition: width 0.08s linear;
+    }
+
+    .marquee-wrap {
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      border-bottom: 1px solid color-mix(in hsl, var(--color-accent) 28%, transparent);
+      background-color: color-mix(in hsl, var(--color-accent) 8%, var(--color-primary));
+      padding: 0.45rem 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 26s linear infinite;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-accent);
+    }
+
+    .marquee-wrap:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-track span {
+      padding-right: 2.5rem;
+      white-space: nowrap;
+    }
+
+    @keyframes marquee {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 2rem;
+      padding: 1.5rem 0 2rem;
+    }
+
+    @media (max-width: 700px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .orbital-box {
+        justify-self: center;
+      }
+    }
+
+    .meta {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid color-mix(in hsl, var(--color-tertiary) 45%, transparent);
+      background-color: color-mix(in hsl, var(--color-tertiary) 10%, transparent);
+      color: var(--color-tertiary);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 1rem;
+      color: var(--color-accent);
+    }
+
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      margin-right: 0.25em;
+    }
+
+    .word-inner {
+      display: inline-block;
+      transform: translateY(115%);
+      opacity: 0;
+      animation: wordRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes wordRise {
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .subtitle {
+      font-size: 1.08rem;
+      opacity: 0;
+      margin: 0;
+      max-width: 60ch;
+      animation: fadeSlide 0.9s 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 0.92;
+        transform: translateY(0);
+      }
+    }
+
+    .orbital-box {
+      width: 170px;
+      height: 170px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      animation: floatY 5.5s ease-in-out infinite;
+    }
+
+    @keyframes floatY {
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .orbital-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .ring-outer {
+      transform-origin: 85px 85px;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .ring-inner {
+      transform-origin: 85px 85px;
+      animation: spinReverse 14s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes spinReverse {
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding: 1rem 0;
+      margin-bottom: 2.5rem;
+      border-top: 1px dashed color-mix(in hsl, var(--color-accent) 45%, transparent);
+      border-bottom: 1px dashed color-mix(in hsl, var(--color-accent) 45%, transparent);
+    }
+
+    .toc a {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      color: var(--color-accent);
+      background-color: color-mix(in hsl, var(--color-accent) 8%, transparent);
+      text-decoration: none;
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .toc a:hover {
+      transform: translateY(-2px);
+      background-color: var(--color-tertiary);
+      color: var(--color-primary);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px) scale(0.985);
+      transition:
+        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    section {
+      margin-bottom: 3.5rem;
+      padding: 1.5rem;
+      border-radius: 16px;
+      border: 1px solid color-mix(in hsl, var(--color-accent) 24%, transparent);
+      background-color: color-mix(in hsl, var(--color-primary) 68%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 12px 32px color-mix(in hsl, var(--color-accent) 7%, transparent);
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      margin: 0 0 0.85rem;
+      color: var(--color-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .callout {
+      position: relative;
+      overflow: hidden;
+      border-left: 4px solid var(--color-accent);
+      border-radius: 0 10px 10px 0;
+      padding: 0.9rem 1.15rem;
+      margin: 1.25rem 0;
+      background: linear-gradient(
+        90deg,
+        color-mix(in hsl, var(--color-accent) 12%, transparent),
+        transparent
+      );
+      font-weight: 500;
+    }
+
+    .deconstruct-box {
+      margin-top: 1.25rem;
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      border: 1px dashed var(--color-tertiary);
+      background-color: color-mix(in hsl, var(--color-tertiary) 6%, transparent);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .deconstruct-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+    }
+
+    .strike {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.1rem;
+      margin-top: 1.15rem;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid color-mix(in hsl, var(--color-accent) 45%, transparent);
+      border-radius: 12px;
+      padding: 1.15rem;
+      background-color: color-mix(in hsl, var(--color-primary) 80%, transparent);
+      transform-style: preserve-3d;
+      transition:
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 50%),
+        color-mix(in hsl, var(--color-tertiary) 18%, transparent),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      border-color: var(--color-tertiary);
+      box-shadow: 0 14px 30px color-mix(in hsl, var(--color-accent) 18%, transparent);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      color: var(--color-tertiary);
+      margin-bottom: 0.4rem;
+    }
+
+    .card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.04rem;
+      color: var(--color-accent);
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .yt-dock {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 30;
+      width: 268px;
+      padding: 0.65rem;
+      border-radius: 14px;
+      border: 1px solid color-mix(in hsl, var(--color-accent) 55%, transparent);
+      background-color: color-mix(in hsl, var(--color-primary) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 14px 34px color-mix(in hsl, var(--color-accent) 20%, transparent);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .yt-dock.minimized {
+      opacity: 0.001;
+      pointer-events: none;
+      transform: translateY(12px);
+    }
+
+    .yt-dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: var(--color-tertiary);
+    }
+
+    .yt-dock-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .yt-dock-link {
+      color: var(--color-accent);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .yt-dock-link:hover {
+      color: var(--color-tertiary);
+      text-decoration: underline;
+    }
+
+    .yt-frame-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid color-mix(in hsl, var(--color-accent) 35%, transparent);
+    }
+
+    .yt-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    footer {
+      border-top: 1px dashed color-mix(in hsl, var(--color-accent) 45%, transparent);
+      padding-top: 1.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      opacity: 0.88;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div id="cursor-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>evan.log // LCENWRD-Z17</span>
+      </div>
+      <div class="controls">
+        <canvas id="wave-canvas" width="56" height="22" aria-hidden="true"></canvas>
+        <button id="prev-btn" class="magnetic" type="button" aria-label="Previous song">
+          Prev
+        </button>
+        <button id="play-btn" class="magnetic" type="button">Play</button>
+        <button id="next-btn" class="magnetic" type="button" aria-label="Next song">
+          Next
+        </button>
+        <select id="track-select" aria-label="YouTube playlist track">
+          <option value="0">01: As long as I have music</option>
+          <option value="1">02: The lord is my shepherd</option>
+          <option value="2">03: O magnum mysterium</option>
+          <option value="3">04: As vesta was</option>
+          <option value="4">05: Paraiso</option>
+          <option value="5">06: Nunc Dimmitis</option>
+        </select>
+        <input
+          id="volume-slider"
+          class="volume"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          value="70"
+          aria-label="YouTube volume"
+        >
+        <button id="video-btn" class="magnetic" type="button">Video</button>
+        <button id="theme-btn" class="magnetic" type="button">Dark Mode</button>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Deconstruct The Lore // Zero Holiday Overhead // Secular Empathy //</span>
+      <span>Critical Thinking // Minimal Engineering // No Dogma Required //</span>
+      <span>Deconstruct The Lore // Zero Holiday Overhead // Secular Empathy //</span>
+      <span>Critical Thinking // Minimal Engineering // No Dogma Required //</span>
+    </div>
+  </div>
+
+  <aside class="yt-dock minimized" id="yt-dock" aria-label="YouTube playlist player">
+    <div class="yt-dock-head">
+      <span class="yt-dock-title" id="yt-status">01: As long as I have music</span>
+      <a
+        class="yt-dock-link"
+        id="yt-link"
+        href="https://youtu.be/3XHdeCWGur8"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        YouTube
+      </a>
+    </div>
+    <div class="yt-frame-wrap">
+      <div id="yt-player"></div>
+    </div>
+  </aside>
+
+  <main>
+    <article>
+      <div class="hero">
+        <div>
+          <div class="meta">
+            Evan Riley L. Calupig · Final Creative Output · Dec 4, 2026 · Antitheist Lens
+          </div>
+          <h1 id="hero-title">
+            Deconstructing the Lore: Who Is Jesus to an Antitheist?
+          </h1>
+          <p class="subtitle">
+            A candid reflection on ancient belief systems, holiday expenses, secular empathy,
+            and building software without dogma.
+          </p>
+        </div>
+        <div class="orbital-box" aria-hidden="true">
+          <svg class="orbital-svg" viewBox="0 0 170 170" fill="none">
+            <g class="ring-outer">
+              <circle
+                cx="85"
+                cy="85"
+                r="74"
+                stroke="var(--color-accent)"
+                stroke-width="1.5"
+                stroke-dasharray="8 6"
+              />
+              <circle cx="85" cy="11" r="5" fill="var(--color-tertiary)" />
+            </g>
+            <g class="ring-inner">
+              <circle
+                cx="85"
+                cy="85"
+                r="48"
+                stroke="var(--color-tertiary)"
+                stroke-width="1.5"
+                stroke-dasharray="4 5"
+              />
+              <polygon
+                points="85,32 90,42 80,42"
+                fill="var(--color-accent)"
+              />
+            </g>
+            <circle
+              cx="85"
+              cy="85"
+              r="18"
+              stroke="var(--color-accent)"
+              stroke-width="2"
+            />
+            <circle cx="85" cy="85" r="6" fill="var(--color-tertiary)" />
+          </svg>
+        </div>
+      </div>
+
+      <nav class="toc" aria-label="Article sections">
+        <a href="#stance">01. The Lore &amp; The Bill</a>
+        <a href="#jesus">02. Who Jesus Is</a>
+        <a href="#living">03. Concrete Practice</a>
+        <a href="#future">04. Present &amp; Profession</a>
+        <a href="#connections">05. Thinking &amp; Links</a>
+      </nav>
+
+      <section id="stance" class="reveal">
+        <h2>01. Starting Honest: My Antitheist Stance</h2>
+        <p>
+          To answer this prompt honestly, I cannot pretend to hold beliefs I do not have. I am
+          an atheist—an antitheist, to be exact. What genuinely concerns me about organized
+          religion is how ancient lore has been accepted uncritically by most of the human
+          population since the dawn of civilization, often discouraging people from questioning
+          authority or thinking independently.
+        </p>
+        <p>
+          On a much more practical, everyday level, religion also just adds unnecessary
+          expenses. Take Christmas: suddenly households are pressured to spend money, time, and
+          energy setting up a tree, buying decorations, arranging props, and funding obligatory
+          gifts. Goodwill gets buried under ritualized consumerism and social expectation.
+        </p>
+        <div class="callout">
+          Strip away the supernatural claims, the guilt, and the seasonal shopping list—what
+          remains when you evaluate the figure of Jesus strictly on human terms?
+        </div>
+        <div class="deconstruct-box">
+          <div class="deconstruct-readout" id="deconstruct-text">
+            Ritual Load: Tree + Decorations + Props + Obligatory Gifts
+          </div>
+          <button id="deconstruct-btn" class="magnetic" type="button">
+            Strip The Overhead
+          </button>
+        </div>
+      </section>
+
+      <section id="jesus" class="reveal">
+        <h2>02. Who Is Jesus For Me?</h2>
+        <p>
+          For me, Jesus is neither a divine savior nor a cosmic judge. Viewed through a
+          historical and literary lens, he is a first-century moral teacher and social critic
+          whose story was later institutionalized into global religious dogma.
+        </p>
+        <p>
+          Interestingly, if you read the narrative closely, the character himself repeatedly
+          called out performative piety and institutions that burdened ordinary people with
+          expensive rules. I reject the theology built around him, yet I can recognize that the
+          core human message—challenging hypocrisy and treating marginalized people with basic
+          dignity—does not require a deity to be valid.
+        </p>
+      </section>
+
+      <section id="living" class="reveal">
+        <h2>03. Concretely Living the Ethical Core (Without the Dogma)</h2>
+        <p>
+          Living out the constructive part of that message does not require prayer, church
+          attendance, or grandiose gestures. As I noted in my reflection on
+          <em>Freedom Writers</em>, real impact comes down to consistency in small, intentional
+          actions rather than dramatic displays.
+        </p>
+        <div class="grid">
+          <div class="card tilt-card">
+            <div class="card-tag">ACTION // PRESENCE</div>
+            <h3>Listen Without Fixing</h3>
+            <p>
+              Actually listening when a friend is stressed instead of offering recycled slogans
+              or spiritual platitudes.
+            </p>
+          </div>
+          <div class="card tilt-card">
+            <div class="card-tag">ACTION // RESPECT</div>
+            <h3>Everyday Decency</h3>
+            <p>
+              Talking with your Angkas rider like an equal human being or walking a peer across
+              a busy street—basic empathy in motion.
+            </p>
+          </div>
+          <div class="card tilt-card">
+            <div class="card-tag">ACTION // CLARITY</div>
+            <h3>Skip the Overhead</h3>
+            <p>
+              Showing up for people year-round instead of outsourcing care to December props,
+              decorations, and obligatory gift receipts.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="future" class="reveal">
+        <h2>04. Present Challenges &amp; Future Profession</h2>
+        <p>
+          <strong>Present condition:</strong> Being an antitheist in a deeply religious society
+          and academic setting creates constant friction. My main challenge is resisting the
+          urge to become cynical or dismissive toward believers. Rejecting religious dogma
+          should sharpen my critical thinking—not harden my attitude toward actual people.
+        </p>
+        <p>
+          <strong>Future profession:</strong> As a computer science student building web systems
+          and software tools, this reflection translates directly into ethical engineering. Much
+          like bloated religious rituals that add unnecessary costs, modern tech often traps
+          users in dark patterns, bloated subscriptions, and artificial complexity. My goal is
+          to build minimal, transparent, honest software that respects the user's time, privacy,
+          and wallet.
+        </p>
+      </section>
+
+      <section id="connections" class="reveal">
+        <h2>05. Reflective Thinking &amp; Course Connections</h2>
+        <p>
+          Looking back at my thinking process this term, studying theological texts as an
+          antitheist taught me how to separate <em>origin</em> from <em>utility</em>. Instead of
+          accepting claims on faith or rejecting everything on impulse, I learned to analyze
+          ideas through historical context and psychological function—a habit I will carry into
+          future research and engineering work so I do not get trapped in my own echo chamber.
+        </p>
+
+        <div class="filter-row" role="group" aria-label="Filter connections">
+          <button class="active magnetic" type="button" data-filter="all">
+            All Connections
+          </button>
+          <button class="magnetic" type="button" data-filter="film">Freedom Writers</button>
+          <button class="magnetic" type="button" data-filter="vocation">Discernment</button>
+          <button class="magnetic" type="button" data-filter="psalm">Psalm 139</button>
+          <button class="magnetic" type="button" data-filter="cs">Computing</button>
+        </div>
+
+        <div class="grid" id="connection-grid">
+          <div class="card tilt-card" data-topic="film">
+            <div class="card-tag">COURSE // FREEDOM WRITERS</div>
+            <h3>Consistency Over Spectacle</h3>
+            <p>
+              Ms. Gruwell changed Room 203 not through miracles, but through consistent human
+              empathy—turning hostile factions into a supportive community.
+            </p>
+          </div>
+          <div class="card tilt-card" data-topic="vocation">
+            <div class="card-tag">COURSE // MODULE 3 VOCATION</div>
+            <h3>Psychological Grounding</h3>
+            <p>
+              Self-awareness and detachment from prejudice ("indifference") help me avoid
+              internal echo chambers when making major life decisions without relying on
+              supernatural providence.
+            </p>
+          </div>
+          <div class="card tilt-card" data-topic="psalm">
+            <div class="card-tag">COURSE // PSALM 139</div>
+            <h3>Context &amp; Inherent Worth</h3>
+            <p>
+              Examining the World of the Author, Text, and Reader showed how ancient societies
+              questioned human disposability—a reminder that worth is not earned through
+              status or consumerism.
+            </p>
+          </div>
+          <div class="card tilt-card" data-topic="cs">
+            <div class="card-tag">MAJOR // SOFTWARE &amp; CS</div>
+            <h3>Minimalism as Ethics</h3>
+            <p>
+              Just as I dislike unnecessary ritual expenses, good engineering removes bloated
+              overhead and delivers clear, reliable value directly to users.
+            </p>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <footer>
+      <span>Evan Riley L. Calupig · LCENWRD-Z17</span>
+      <span>Zero dependencies · Canvas + YouTube Playlist API</span>
+    </footer>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('theme-btn');
+    const savedTheme = localStorage.getItem('theme');
+    let palette = { accent: '', tertiary: '' };
+
+    function syncPalette() {
+      const styles = getComputedStyle(root);
+      palette.accent = styles.getPropertyValue('--color-accent').trim();
+      palette.tertiary = styles.getPropertyValue('--color-tertiary').trim();
+    }
+
+    function applyTheme(isDark) {
+      root.classList.toggle('dark', isDark);
+      themeBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      syncPalette();
+    }
+
+    applyTheme(savedTheme === 'dark');
+    themeBtn.addEventListener('click', () => {
+      applyTheme(!root.classList.contains('dark'));
+    });
+
+    const heroTitle = document.getElementById('hero-title');
+    const words = heroTitle.textContent.trim().split(/\s+/);
+    heroTitle.textContent = '';
+    words.forEach((word, index) => {
+      const mask = document.createElement('span');
+      mask.className = 'word-mask';
+      const inner = document.createElement('span');
+      inner.className = 'word-inner';
+      inner.style.animationDelay = `${index * 0.06}s`;
+      inner.textContent = word;
+      mask.appendChild(inner);
+      heroTitle.appendChild(mask);
+    });
+
+    const progressFill = document.getElementById('progress-fill');
+    window.addEventListener('scroll', () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+      progressFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    const pointer = { x: -999, y: -999 };
+    const cursorGlow = document.getElementById('cursor-glow');
+    let glowX = -100;
+    let glowY = -100;
+
+    window.addEventListener('pointermove', (event) => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    });
+
+    document.querySelectorAll('button, a, select, .tilt-card').forEach((el) => {
+      el.addEventListener('mouseenter', () => cursorGlow.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => cursorGlow.classList.remove('hovering'));
+    });
+
+    document.querySelectorAll('.magnetic').forEach((btn) => {
+      btn.addEventListener('mousemove', (event) => {
+        const rect = btn.getBoundingClientRect();
+        const dx = (event.clientX - rect.left - rect.width / 2) * 0.22;
+        const dy = (event.clientY - rect.top - rect.height / 2) * 0.22;
+        btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = 'translate3d(0, 0, 0)';
+      });
+    });
+
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('mousemove', (event) => {
+        const rect = card.getBoundingClientRect();
+        const px = (event.clientX - rect.left) / rect.width;
+        const py = (event.clientY - rect.top) / rect.height;
+        const rx = (0.5 - py) * 9;
+        const ry = (px - 0.5) * 9;
+        card.style.setProperty('--mx', `${px * 100}%`);
+        card.style.setProperty('--my', `${py * 100}%`);
+        card.style.transform =
+          `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
+      });
+    });
+
+    const deconstructBtn = document.getElementById('deconstruct-btn');
+    const deconstructText = document.getElementById('deconstruct-text');
+    let stripped = false;
+    deconstructBtn.addEventListener('click', () => {
+      stripped = !stripped;
+      deconstructBtn.classList.toggle('active', stripped);
+      if (stripped) {
+        deconstructBtn.textContent = 'Restore Rituals';
+        deconstructText.innerHTML =
+          '<span class="strike">Tree + Props + Gifts</span> → ' +
+          '<strong>₱0.00 // Pure Human Decency</strong>';
+      } else {
+        deconstructBtn.textContent = 'Strip The Overhead';
+        deconstructText.textContent =
+          'Ritual Load: Tree + Decorations + Props + Obligatory Gifts';
+      }
+    });
+
+    const filterButtons = document.querySelectorAll('[data-filter]');
+    const cards = document.querySelectorAll('#connection-grid .card');
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const topic = btn.getAttribute('data-filter');
+        filterButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        cards.forEach((card) => {
+          const match = topic === 'all' || card.getAttribute('data-topic') === topic;
+          card.classList.toggle('hidden', !match);
+        });
+      });
+    });
+
+    const playlist = [
+      { id: '3XHdeCWGur8', title: 'As long as I have music' },
+      { id: '9YoJOFfi82c', title: 'The lord is my shepherd' },
+      { id: '0sZ3XnbTJ4U', title: 'O magnum mysterium' },
+      { id: 'x5sF28RN5r0', title: 'As vesta was' },
+      { id: 'mVuEzDxuIEM', title: 'Paraiso' },
+      { id: 'cruLco_sHcU', title: 'Nunc Dimmitis' },
+    ];
+
+    const prevBtn = document.getElementById('prev-btn');
+    const playBtn = document.getElementById('play-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const trackSelect = document.getElementById('track-select');
+    const volumeSlider = document.getElementById('volume-slider');
+    const videoBtn = document.getElementById('video-btn');
+    const ytDock = document.getElementById('yt-dock');
+    const ytStatus = document.getElementById('yt-status');
+    const ytLink = document.getElementById('yt-link');
+    const waveCanvas = document.getElementById('wave-canvas');
+    const waveCtx = waveCanvas.getContext('2d');
+
+    let ytPlayer = null;
+    let playerReady = false;
+    let pendingPlay = false;
+    let currentIndex = 0;
+    let isPlaying = false;
+    let beatEnergy = 0;
+
+    function syncTrackUI(index) {
+      const item = playlist[index];
+      const num = String(index + 1).padStart(2, '0');
+      trackSelect.value = String(index);
+      ytStatus.textContent = `${num}: ${item.title}`;
+      ytLink.href = `https://youtu.be/${item.id}`;
+    }
+
+    function setPlayingState(active) {
+      isPlaying = active;
+      playBtn.textContent = active ? 'Pause' : 'Play';
+      playBtn.classList.toggle('active', active);
+    }
+
+    function loadTrack(index, autoplay) {
+      currentIndex = (index + playlist.length) % playlist.length;
+      syncTrackUI(currentIndex);
+      if (!playerReady || !ytPlayer) {
+        pendingPlay = autoplay;
+        return;
+      }
+      if (autoplay) {
+        ytPlayer.loadVideoById(playlist[currentIndex].id);
+      } else {
+        ytPlayer.cueVideoById(playlist[currentIndex].id);
+      }
+    }
+
+    window.onYouTubeIframeAPIReady = () => {
+      const vars = {
+        playsinline: 1,
+        rel: 0,
+        modestbranding: 1,
+      };
+      if (window.location.protocol.startsWith('http')) {
+        vars.origin = window.location.origin;
+      }
+      ytPlayer = new YT.Player('yt-player', {
+        height: '150',
+        width: '266',
+        videoId: playlist[currentIndex].id,
+        playerVars: vars,
+        events: {
+          onReady: (event) => {
+            playerReady = true;
+            event.target.setVolume(Number(volumeSlider.value));
+            if (pendingPlay) {
+              pendingPlay = false;
+              event.target.playVideo();
+            }
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING) {
+              setPlayingState(true);
+              beatEnergy = 1;
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              setPlayingState(false);
+            } else if (event.data === YT.PlayerState.ENDED) {
+              loadTrack(currentIndex + 1, true);
+            }
+          },
+          onError: () => {
+            setPlayingState(false);
+            ytStatus.textContent = 'Embed blocked — use Next or YouTube link';
+          },
+        },
+      });
+    };
+
+    const ytScript = document.createElement('script');
+    ytScript.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(ytScript);
+
+    playBtn.addEventListener('click', () => {
+      if (!playerReady || !ytPlayer) {
+        pendingPlay = !pendingPlay;
+        playBtn.textContent = pendingPlay ? 'Loading...' : 'Play';
+        return;
+      }
+      if (isPlaying) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      loadTrack(currentIndex - 1, true);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      loadTrack(currentIndex + 1, true);
+    });
+
+    trackSelect.addEventListener('change', () => {
+      loadTrack(Number(trackSelect.value), true);
+    });
+
+    volumeSlider.addEventListener('input', () => {
+      if (playerReady && ytPlayer) {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(Number(volumeSlider.value));
+      }
+    });
+
+    videoBtn.addEventListener('click', () => {
+      const hidden = ytDock.classList.toggle('minimized');
+      videoBtn.classList.toggle('active', !hidden);
+    });
+
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const nodes = [];
+    const nodeCount = 38;
+
+    function resizeCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+
+    function initNodes() {
+      nodes.length = 0;
+      for (let i = 0; i < nodeCount; i += 1) {
+        nodes.push({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          r: 1.5 + Math.random() * 2,
+        });
+      }
+    }
+
+    resizeCanvas();
+    initNodes();
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initNodes();
+    });
+
+    function animate(now) {
+      glowX += (pointer.x - glowX) * 0.18;
+      glowY += (pointer.y - glowY) * 0.18;
+      const offset = cursorGlow.offsetWidth / 2;
+      cursorGlow.style.transform =
+        `translate3d(${glowX - offset}px, ${glowY - offset}px, 0)`;
+
+      const pulse = isPlaying ? 0.18 + Math.abs(Math.sin(now * 0.004)) * 0.32 : 0;
+      beatEnergy = Math.max(beatEnergy * 0.94, pulse);
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      for (let i = 0; i < nodes.length; i += 1) {
+        const a = nodes[i];
+        a.x += a.vx * (1 + beatEnergy * 1.4);
+        a.y += a.vy * (1 + beatEnergy * 1.4);
+
+        if (a.x < 0 || a.x > bgCanvas.width) {
+          a.vx *= -1;
+        }
+        if (a.y < 0 || a.y > bgCanvas.height) {
+          a.vy *= -1;
+        }
+
+        const mdx = pointer.x - a.x;
+        const mdy = pointer.y - a.y;
+        const mDist = Math.hypot(mdx, mdy);
+        if (mDist < 150) {
+          bgCtx.strokeStyle = palette.tertiary;
+          bgCtx.globalAlpha = (1 - mDist / 150) * 0.38;
+          bgCtx.lineWidth = 1;
+          bgCtx.beginPath();
+          bgCtx.moveTo(a.x, a.y);
+          bgCtx.lineTo(pointer.x, pointer.y);
+          bgCtx.stroke();
+        }
+
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const b = nodes[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < 135) {
+            bgCtx.strokeStyle = palette.accent;
+            bgCtx.globalAlpha = (1 - dist / 135) * (0.2 + beatEnergy * 0.25);
+            bgCtx.lineWidth = 1;
+            bgCtx.beginPath();
+            bgCtx.moveTo(a.x, a.y);
+            bgCtx.lineTo(b.x, b.y);
+            bgCtx.stroke();
+          }
+        }
+
+        bgCtx.fillStyle = i % 3 === 0 ? palette.tertiary : palette.accent;
+        bgCtx.globalAlpha = 0.45 + beatEnergy * 0.35;
+        bgCtx.beginPath();
+        bgCtx.arc(a.x, a.y, a.r + beatEnergy * 1.6, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+      bgCtx.globalAlpha = 1;
+
+      waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+      const barCount = 8;
+      for (let k = 0; k < barCount; k += 1) {
+        const wave = isPlaying
+          ? 0.28 + Math.abs(Math.sin(now * 0.006 + k * 0.7)) * (0.45 + beatEnergy * 0.4)
+          : 0.16;
+        const h = wave * waveCanvas.height;
+        waveCtx.fillStyle = k % 2 === 0 ? palette.tertiary : palette.accent;
+        waveCtx.fillRect(k * 7, (waveCanvas.height - h) / 2, 4, h);
+      }
+
+      window.requestAnimationFrame(animate);
+    }
+
+    window.requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
