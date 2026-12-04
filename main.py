@@ -4,17 +4,25 @@ from http.server import BaseHTTPRequestHandler
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-INDEX_PATH = Path(__file__).with_name('index.html')
+BASE_DIR = Path(__file__).resolve().parent
+ROUTES = {
+    '/': (BASE_DIR / 'index.html', 'text/html; charset=utf-8'),
+    '/index.html': (BASE_DIR / 'index.html', 'text/html; charset=utf-8'),
+    '/images/icon.jpg': (BASE_DIR / 'images' / 'icon.jpg', 'image/jpeg'),
+}
 
 
 class BlogHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
-        if self.path not in ('/', '/index.html'):
+        path = self.path.split('?', 1)[0]
+        route = ROUTES.get(path)
+        if route is None or not route[0].is_file():
             self.send_error(HTTPStatus.NOT_FOUND)
             return
-        body = INDEX_PATH.read_bytes()
+        file_path, content_type = route
+        body = file_path.read_bytes()
         self.send_response(HTTPStatus.OK)
-        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)

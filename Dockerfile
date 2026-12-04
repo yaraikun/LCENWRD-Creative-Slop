@@ -9,6 +9,7 @@ ENV PORT=8080
 
 COPY main.py .
 COPY index.html .
+COPY images ./images
 
 EXPOSE 8080
 
