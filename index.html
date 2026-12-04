@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Who Is Jesus? — Evan Riley L. Calupig</title>
+  <link rel="icon" type="image/jpeg" href="/images/icon.jpg">
+  <link rel="apple-touch-icon" href="/images/icon.jpg">
   <style>
     :root {
       --color-primary: hsl(175, 50%, 90%);
@@ -111,6 +113,15 @@
       font-size: 0.92rem;
       color: var(--color-accent);
       letter-spacing: 0.04em;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--color-accent);
+      box-shadow: 0 0 10px color-mix(in hsl, var(--color-tertiary) 35%, transparent);
     }
 
     .brand-dot {
@@ -631,6 +642,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
+        <img class="brand-icon" src="/images/icon.jpg" alt="Site icon">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>evan.log // LCENWRD-Z17</span>
       </div>
