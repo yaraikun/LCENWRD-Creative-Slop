@@ -36,7 +36,7 @@
       color: var(--color-secondary);
       font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
       line-height: 1.75;
-      transition: background-color 0.4s ease, color 0.4s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     #bg-canvas {
@@ -52,32 +52,22 @@
       position: fixed;
       top: 0;
       left: 0;
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 1.5px solid var(--color-tertiary);
       background: radial-gradient(
         circle,
-        color-mix(in hsl, var(--color-accent) 22%, transparent) 0%,
+        color-mix(in hsl, var(--color-accent) 20%, transparent) 0%,
         transparent 70%
       );
       pointer-events: none;
       z-index: 50;
+      will-change: transform;
       transform: translate3d(-100px, -100px, 0);
-      transition:
-        width 0.2s ease,
-        height 0.2s ease,
-        border-color 0.2s ease;
-      mix-blend-mode: normal;
     }
 
-    #cursor-glow.hovering {
-      width: 54px;
-      height: 54px;
-      border-color: var(--color-accent);
-    }
-
-    @media (hover: none) {
+    @media (hover: none), (pointer: coarse) {
       #cursor-glow {
         display: none;
       }
@@ -87,16 +77,14 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background-color: color-mix(in hsl, var(--color-primary) 78%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background-color: color-mix(in hsl, var(--color-primary) 94%, transparent);
       border-bottom: 1px solid color-mix(in hsl, var(--color-accent) 35%, transparent);
     }
 
     .topbar-inner {
       max-width: 980px;
       margin: 0 auto;
-      padding: 0.75rem 1.25rem;
+      padding: 0.7rem 1.25rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -121,15 +109,13 @@
       border-radius: 50%;
       object-fit: cover;
       border: 1.5px solid var(--color-accent);
-      box-shadow: 0 0 10px color-mix(in hsl, var(--color-tertiary) 35%, transparent);
     }
 
     .brand-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background-color: var(--color-tertiary);
-      box-shadow: 0 0 10px var(--color-tertiary);
       animation: beacon 2.2s ease-in-out infinite;
     }
 
@@ -140,8 +126,8 @@
         opacity: 1;
       }
       50% {
-        transform: scale(1.45);
-        opacity: 0.55;
+        transform: scale(1.4);
+        opacity: 0.5;
       }
     }
 
@@ -160,15 +146,14 @@
       padding: 0.36rem 0.7rem;
       border-radius: 999px;
       border: 1px solid color-mix(in hsl, var(--color-accent) 55%, transparent);
-      background-color: color-mix(in hsl, var(--color-primary) 70%, transparent);
+      background-color: var(--color-primary);
       color: var(--color-secondary);
       cursor: pointer;
       transition:
-        transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-        border-color 0.2s ease,
-        background-color 0.2s ease,
-        color 0.2s ease,
-        box-shadow 0.2s ease;
+        transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.16s ease,
+        background-color 0.16s ease,
+        color 0.16s ease;
     }
 
     select {
@@ -179,14 +164,12 @@
     select:hover {
       border-color: var(--color-tertiary);
       color: var(--color-tertiary);
-      box-shadow: 0 0 14px color-mix(in hsl, var(--color-tertiary) 25%, transparent);
     }
 
     button.active {
       background-color: var(--color-accent);
       border-color: var(--color-accent);
       color: var(--color-primary);
-      box-shadow: 0 4px 16px color-mix(in hsl, var(--color-accent) 35%, transparent);
     }
 
     .volume {
@@ -204,15 +187,16 @@
     .progress-track {
       width: 100%;
       height: 3px;
-      background-color: transparent;
+      overflow: hidden;
     }
 
     .progress-fill {
-      width: 0%;
+      width: 100%;
       height: 100%;
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
       background: linear-gradient(90deg, var(--color-accent), var(--color-tertiary));
-      box-shadow: 0 0 8px var(--color-tertiary);
-      transition: width 0.08s linear;
     }
 
     .marquee-wrap {
@@ -227,6 +211,7 @@
     .marquee-track {
       display: flex;
       width: max-content;
+      will-change: transform;
       animation: marquee 26s linear infinite;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.78rem;
@@ -246,10 +231,10 @@
 
     @keyframes marquee {
       from {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
       }
       to {
-        transform: translateX(-50%);
+        transform: translate3d(-50%, 0, 0);
       }
     }
 
@@ -258,7 +243,7 @@
       z-index: 2;
       max-width: 920px;
       margin: 0 auto;
-      padding: 2.5rem 1.25rem 5rem;
+      padding: 2.25rem 1.25rem 5rem;
     }
 
     .hero {
@@ -266,7 +251,7 @@
       grid-template-columns: 1fr auto;
       align-items: center;
       gap: 2rem;
-      padding: 1.5rem 0 2rem;
+      padding: 1.25rem 0 2rem;
     }
 
     @media (max-width: 700px) {
@@ -285,7 +270,7 @@
       padding: 0.25rem 0.7rem;
       border-radius: 999px;
       border: 1px solid color-mix(in hsl, var(--color-tertiary) 45%, transparent);
-      background-color: color-mix(in hsl, var(--color-tertiary) 10%, transparent);
+      background-color: color-mix(in hsl, var(--color-tertiary) 10%, var(--color-primary));
       color: var(--color-tertiary);
       margin-bottom: 1rem;
     }
@@ -307,14 +292,14 @@
 
     .word-inner {
       display: inline-block;
-      transform: translateY(115%);
+      transform: translate3d(0, 110%, 0);
       opacity: 0;
-      animation: wordRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: wordRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes wordRise {
       to {
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
         opacity: 1;
       }
     }
@@ -324,17 +309,17 @@
       opacity: 0;
       margin: 0;
       max-width: 60ch;
-      animation: fadeSlide 0.9s 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fadeSlide 0.55s 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes fadeSlide {
       from {
         opacity: 0;
-        transform: translateY(14px);
+        transform: translate3d(0, 12px, 0);
       }
       to {
         opacity: 0.92;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
       }
     }
 
@@ -344,16 +329,17 @@
       position: relative;
       display: grid;
       place-items: center;
+      will-change: transform;
       animation: floatY 5.5s ease-in-out infinite;
     }
 
     @keyframes floatY {
       0%,
       100% {
-        transform: translateY(0px);
+        transform: translate3d(0, 0, 0);
       }
       50% {
-        transform: translateY(-10px);
+        transform: translate3d(0, -10px, 0);
       }
     }
 
@@ -390,7 +376,7 @@
       flex-wrap: wrap;
       gap: 0.65rem;
       padding: 1rem 0;
-      margin-bottom: 2.5rem;
+      margin-bottom: 2.25rem;
       border-top: 1px dashed color-mix(in hsl, var(--color-accent) 45%, transparent);
       border-bottom: 1px dashed color-mix(in hsl, var(--color-accent) 45%, transparent);
     }
@@ -401,39 +387,36 @@
       padding: 0.3rem 0.7rem;
       border-radius: 6px;
       color: var(--color-accent);
-      background-color: color-mix(in hsl, var(--color-accent) 8%, transparent);
+      background-color: color-mix(in hsl, var(--color-accent) 8%, var(--color-primary));
       text-decoration: none;
-      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
     }
 
     .toc a:hover {
-      transform: translateY(-2px);
+      transform: translate3d(0, -2px, 0);
       background-color: var(--color-tertiary);
       color: var(--color-primary);
     }
 
     .reveal {
       opacity: 0;
-      transform: translateY(34px) scale(0.985);
+      transform: translate3d(0, 22px, 0);
       transition:
-        opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .reveal.in-view {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translate3d(0, 0, 0);
     }
 
     section {
-      margin-bottom: 3.5rem;
+      margin-bottom: 2.75rem;
       padding: 1.5rem;
       border-radius: 16px;
-      border: 1px solid color-mix(in hsl, var(--color-accent) 24%, transparent);
-      background-color: color-mix(in hsl, var(--color-primary) 68%, transparent);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 12px 32px color-mix(in hsl, var(--color-accent) 7%, transparent);
+      border: 1px solid color-mix(in hsl, var(--color-accent) 26%, transparent);
+      background-color: color-mix(in hsl, var(--color-primary) 92%, transparent);
     }
 
     h2 {
@@ -446,17 +429,11 @@
     }
 
     .callout {
-      position: relative;
-      overflow: hidden;
       border-left: 4px solid var(--color-accent);
       border-radius: 0 10px 10px 0;
       padding: 0.9rem 1.15rem;
       margin: 1.25rem 0;
-      background: linear-gradient(
-        90deg,
-        color-mix(in hsl, var(--color-accent) 12%, transparent),
-        transparent
-      );
+      background-color: color-mix(in hsl, var(--color-accent) 10%, var(--color-primary));
       font-weight: 500;
     }
 
@@ -465,7 +442,7 @@
       padding: 1rem 1.15rem;
       border-radius: 12px;
       border: 1px dashed var(--color-tertiary);
-      background-color: color-mix(in hsl, var(--color-tertiary) 6%, transparent);
+      background-color: color-mix(in hsl, var(--color-tertiary) 6%, var(--color-primary));
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -492,39 +469,16 @@
 
     .card {
       position: relative;
-      overflow: hidden;
       border: 1px solid color-mix(in hsl, var(--color-accent) 45%, transparent);
       border-radius: 12px;
       padding: 1.15rem;
-      background-color: color-mix(in hsl, var(--color-primary) 80%, transparent);
-      transform-style: preserve-3d;
-      transition:
-        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-        border-color 0.25s ease,
-        box-shadow 0.25s ease;
-    }
-
-    .card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(
-        260px circle at var(--mx, 50%) var(--my, 50%),
-        color-mix(in hsl, var(--color-tertiary) 18%, transparent),
-        transparent 70%
-      );
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
+      background-color: var(--color-primary);
+      will-change: transform;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
     }
 
     .card:hover {
       border-color: var(--color-tertiary);
-      box-shadow: 0 14px 30px color-mix(in hsl, var(--color-accent) 18%, transparent);
-    }
-
-    .card:hover::before {
-      opacity: 1;
     }
 
     .card-tag {
@@ -566,17 +520,15 @@
       padding: 0.65rem;
       border-radius: 14px;
       border: 1px solid color-mix(in hsl, var(--color-accent) 55%, transparent);
-      background-color: color-mix(in hsl, var(--color-primary) 88%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 14px 34px color-mix(in hsl, var(--color-accent) 20%, transparent);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      background-color: var(--color-primary);
+      box-shadow: 0 12px 28px color-mix(in hsl, var(--color-accent) 18%, transparent);
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     .yt-dock.minimized {
       opacity: 0.001;
       pointer-events: none;
-      transform: translateY(12px);
+      transform: translate3d(0, 12px, 0);
     }
 
     .yt-dock-head {
@@ -632,6 +584,16 @@
       justify-content: space-between;
       gap: 0.75rem;
       opacity: 0.88;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -931,7 +893,7 @@
 
     <footer>
       <span>Evan Riley L. Calupig · LCENWRD-Z17</span>
-      <span>Zero dependencies · Canvas + YouTube Playlist API</span>
+      <span>Zero runtime deps · Canvas + Lazy YouTube Playlist</span>
     </footer>
   </main>
 
@@ -939,7 +901,7 @@
     const root = document.documentElement;
     const themeBtn = document.getElementById('theme-btn');
     const savedTheme = localStorage.getItem('theme');
-    let palette = { accent: '', tertiary: '' };
+    const palette = { accent: '', tertiary: '' };
 
     function syncPalette() {
       const styles = getComputedStyle(root);
@@ -960,25 +922,39 @@
     });
 
     const heroTitle = document.getElementById('hero-title');
+    const frag = document.createDocumentFragment();
     const words = heroTitle.textContent.trim().split(/\s+/);
-    heroTitle.textContent = '';
     words.forEach((word, index) => {
       const mask = document.createElement('span');
       mask.className = 'word-mask';
       const inner = document.createElement('span');
       inner.className = 'word-inner';
-      inner.style.animationDelay = `${index * 0.06}s`;
+      inner.style.animationDelay = `${index * 0.045}s`;
       inner.textContent = word;
       mask.appendChild(inner);
-      heroTitle.appendChild(mask);
+      frag.appendChild(mask);
     });
+    heroTitle.textContent = '';
+    heroTitle.appendChild(frag);
 
     const progressFill = document.getElementById('progress-fill');
-    window.addEventListener('scroll', () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
-      progressFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-    });
+    let scrollQueued = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (scrollQueued) {
+          return;
+        }
+        scrollQueued = true;
+        window.requestAnimationFrame(() => {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+          progressFill.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+          scrollQueued = false;
+        });
+      },
+      { passive: true }
+    );
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -989,53 +965,99 @@
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.08 }
     );
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
     const pointer = { x: -999, y: -999 };
     const cursorGlow = document.getElementById('cursor-glow');
     let glowX = -100;
     let glowY = -100;
+    let glowScale = 1;
+    let targetScale = 1;
 
-    window.addEventListener('pointermove', (event) => {
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-    });
+    if (finePointer) {
+      window.addEventListener(
+        'pointermove',
+        (event) => {
+          pointer.x = event.clientX;
+          pointer.y = event.clientY;
+        },
+        { passive: true }
+      );
 
-    document.querySelectorAll('button, a, select, .tilt-card').forEach((el) => {
-      el.addEventListener('mouseenter', () => cursorGlow.classList.add('hovering'));
-      el.addEventListener('mouseleave', () => cursorGlow.classList.remove('hovering'));
-    });
+      document.querySelectorAll('button, a, select, .tilt-card').forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          targetScale = 1.5;
+        });
+        el.addEventListener('mouseleave', () => {
+          targetScale = 1;
+        });
+      });
 
-    document.querySelectorAll('.magnetic').forEach((btn) => {
-      btn.addEventListener('mousemove', (event) => {
-        const rect = btn.getBoundingClientRect();
-        const dx = (event.clientX - rect.left - rect.width / 2) * 0.22;
-        const dy = (event.clientY - rect.top - rect.height / 2) * 0.22;
-        btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      document.querySelectorAll('.magnetic').forEach((btn) => {
+        let rect = null;
+        btn.addEventListener('mouseenter', () => {
+          rect = btn.getBoundingClientRect();
+        });
+        btn.addEventListener(
+          'mousemove',
+          (event) => {
+            if (!rect) {
+              rect = btn.getBoundingClientRect();
+            }
+            const dx = (event.clientX - rect.left - rect.width / 2) * 0.2;
+            const dy = (event.clientY - rect.top - rect.height / 2) * 0.2;
+            btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+          },
+          { passive: true }
+        );
+        btn.addEventListener('mouseleave', () => {
+          rect = null;
+          btn.style.transform = 'translate3d(0, 0, 0)';
+        });
       });
-      btn.addEventListener('mouseleave', () => {
-        btn.style.transform = 'translate3d(0, 0, 0)';
-      });
-    });
 
-    document.querySelectorAll('.tilt-card').forEach((card) => {
-      card.addEventListener('mousemove', (event) => {
-        const rect = card.getBoundingClientRect();
-        const px = (event.clientX - rect.left) / rect.width;
-        const py = (event.clientY - rect.top) / rect.height;
-        const rx = (0.5 - py) * 9;
-        const ry = (px - 0.5) * 9;
-        card.style.setProperty('--mx', `${px * 100}%`);
-        card.style.setProperty('--my', `${py * 100}%`);
-        card.style.transform =
-          `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+      document.querySelectorAll('.tilt-card').forEach((card) => {
+        let rect = null;
+        let rafPending = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        card.addEventListener('mouseenter', () => {
+          rect = card.getBoundingClientRect();
+        });
+        card.addEventListener(
+          'mousemove',
+          (event) => {
+            lastX = event.clientX;
+            lastY = event.clientY;
+            if (rafPending) {
+              return;
+            }
+            rafPending = true;
+            window.requestAnimationFrame(() => {
+              rafPending = false;
+              if (!rect) {
+                return;
+              }
+              const px = (lastX - rect.left) / rect.width;
+              const py = (lastY - rect.top) / rect.height;
+              const rx = (0.5 - py) * 7;
+              const ry = (px - 0.5) * 7;
+              card.style.transform =
+                `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -3px, 0)`;
+            });
+          },
+          { passive: true }
+        );
+        card.addEventListener('mouseleave', () => {
+          rect = null;
+          card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
+        });
       });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)';
-      });
-    });
+    }
 
     const deconstructBtn = document.getElementById('deconstruct-btn');
     const deconstructText = document.getElementById('deconstruct-text');
@@ -1091,11 +1113,24 @@
     const waveCtx = waveCanvas.getContext('2d');
 
     let ytPlayer = null;
+    let ytRequested = false;
     let playerReady = false;
     let pendingPlay = false;
     let currentIndex = 0;
     let isPlaying = false;
     let beatEnergy = 0;
+
+    function drawIdleWave() {
+      waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+      const h = 4;
+      const y = (waveCanvas.height - h) / 2;
+      for (let k = 0; k < 8; k += 1) {
+        waveCtx.fillStyle = k % 2 === 0 ? palette.tertiary : palette.accent;
+        waveCtx.fillRect(k * 7, y, 4, h);
+      }
+    }
+
+    drawIdleWave();
 
     function syncTrackUI(index) {
       const item = playlist[index];
@@ -1109,13 +1144,30 @@
       isPlaying = active;
       playBtn.textContent = active ? 'Pause' : 'Play';
       playBtn.classList.toggle('active', active);
+      if (!active) {
+        drawIdleWave();
+      }
+    }
+
+    function ensureYouTubeAPI() {
+      if (ytRequested) {
+        return;
+      }
+      ytRequested = true;
+      const ytScript = document.createElement('script');
+      ytScript.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(ytScript);
     }
 
     function loadTrack(index, autoplay) {
       currentIndex = (index + playlist.length) % playlist.length;
       syncTrackUI(currentIndex);
+      ensureYouTubeAPI();
       if (!playerReady || !ytPlayer) {
         pendingPlay = autoplay;
+        if (autoplay) {
+          playBtn.textContent = 'Loading...';
+        }
         return;
       }
       if (autoplay) {
@@ -1166,11 +1218,8 @@
       });
     };
 
-    const ytScript = document.createElement('script');
-    ytScript.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(ytScript);
-
     playBtn.addEventListener('click', () => {
+      ensureYouTubeAPI();
       if (!playerReady || !ytPlayer) {
         pendingPlay = !pendingPlay;
         playBtn.textContent = pendingPlay ? 'Loading...' : 'Play';
@@ -1203,6 +1252,7 @@
     });
 
     videoBtn.addEventListener('click', () => {
+      ensureYouTubeAPI();
       const hidden = ytDock.classList.toggle('minimized');
       videoBtn.classList.toggle('active', !hidden);
     });
@@ -1210,7 +1260,8 @@
     const bgCanvas = document.getElementById('bg-canvas');
     const bgCtx = bgCanvas.getContext('2d');
     const nodes = [];
-    const nodeCount = 38;
+    const nodeCount = 26;
+    let rafId = null;
 
     function resizeCanvas() {
       bgCanvas.width = window.innerWidth;
@@ -1223,9 +1274,9 @@
         nodes.push({
           x: Math.random() * bgCanvas.width,
           y: Math.random() * bgCanvas.height,
-          vx: (Math.random() - 0.5) * 0.55,
-          vy: (Math.random() - 0.5) * 0.55,
-          r: 1.5 + Math.random() * 2,
+          vx: (Math.random() - 0.5) * 0.48,
+          vy: (Math.random() - 0.5) * 0.48,
+          r: 1.5 + Math.random() * 1.8,
         });
       }
     }
@@ -1238,78 +1289,113 @@
     });
 
     function animate(now) {
-      glowX += (pointer.x - glowX) * 0.18;
-      glowY += (pointer.y - glowY) * 0.18;
-      const offset = cursorGlow.offsetWidth / 2;
-      cursorGlow.style.transform =
-        `translate3d(${glowX - offset}px, ${glowY - offset}px, 0)`;
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
 
-      const pulse = isPlaying ? 0.18 + Math.abs(Math.sin(now * 0.004)) * 0.32 : 0;
-      beatEnergy = Math.max(beatEnergy * 0.94, pulse);
+      if (finePointer) {
+        glowX += (pointer.x - glowX) * 0.2;
+        glowY += (pointer.y - glowY) * 0.2;
+        glowScale += (targetScale - glowScale) * 0.2;
+        cursorGlow.style.transform =
+          `translate3d(${glowX - 18}px, ${glowY - 18}px, 0) scale(${glowScale})`;
+      }
+
+      const pulse = isPlaying ? 0.16 + Math.abs(Math.sin(now * 0.004)) * 0.28 : 0;
+      beatEnergy = Math.max(beatEnergy * 0.93, pulse);
       bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
 
       for (let i = 0; i < nodes.length; i += 1) {
         const a = nodes[i];
-        a.x += a.vx * (1 + beatEnergy * 1.4);
-        a.y += a.vy * (1 + beatEnergy * 1.4);
-
+        a.x += a.vx * (1 + beatEnergy * 1.3);
+        a.y += a.vy * (1 + beatEnergy * 1.3);
         if (a.x < 0 || a.x > bgCanvas.width) {
           a.vx *= -1;
         }
         if (a.y < 0 || a.y > bgCanvas.height) {
           a.vy *= -1;
         }
+      }
 
-        const mdx = pointer.x - a.x;
-        const mdy = pointer.y - a.y;
-        const mDist = Math.hypot(mdx, mdy);
-        if (mDist < 150) {
-          bgCtx.strokeStyle = palette.tertiary;
-          bgCtx.globalAlpha = (1 - mDist / 150) * 0.38;
-          bgCtx.lineWidth = 1;
-          bgCtx.beginPath();
-          bgCtx.moveTo(a.x, a.y);
-          bgCtx.lineTo(pointer.x, pointer.y);
-          bgCtx.stroke();
-        }
-
+      bgCtx.lineWidth = 1;
+      bgCtx.strokeStyle = palette.accent;
+      bgCtx.globalAlpha = 0.16 + beatEnergy * 0.18;
+      bgCtx.beginPath();
+      for (let i = 0; i < nodes.length; i += 1) {
+        const a = nodes[i];
         for (let j = i + 1; j < nodes.length; j += 1) {
           const b = nodes[j];
-          const dist = Math.hypot(a.x - b.x, a.y - b.y);
-          if (dist < 135) {
-            bgCtx.strokeStyle = palette.accent;
-            bgCtx.globalAlpha = (1 - dist / 135) * (0.2 + beatEnergy * 0.25);
-            bgCtx.lineWidth = 1;
-            bgCtx.beginPath();
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          if (dx * dx + dy * dy < 19600) {
             bgCtx.moveTo(a.x, a.y);
             bgCtx.lineTo(b.x, b.y);
-            bgCtx.stroke();
           }
         }
-
-        bgCtx.fillStyle = i % 3 === 0 ? palette.tertiary : palette.accent;
-        bgCtx.globalAlpha = 0.45 + beatEnergy * 0.35;
-        bgCtx.beginPath();
-        bgCtx.arc(a.x, a.y, a.r + beatEnergy * 1.6, 0, Math.PI * 2);
-        bgCtx.fill();
       }
+      bgCtx.stroke();
+
+      if (finePointer && pointer.x > 0) {
+        bgCtx.strokeStyle = palette.tertiary;
+        bgCtx.globalAlpha = 0.26;
+        bgCtx.beginPath();
+        for (let i = 0; i < nodes.length; i += 1) {
+          const a = nodes[i];
+          const dx = pointer.x - a.x;
+          const dy = pointer.y - a.y;
+          if (dx * dx + dy * dy < 22500) {
+            bgCtx.moveTo(a.x, a.y);
+            bgCtx.lineTo(pointer.x, pointer.y);
+          }
+        }
+        bgCtx.stroke();
+      }
+
+      bgCtx.fillStyle = palette.accent;
+      bgCtx.globalAlpha = 0.42 + beatEnergy * 0.28;
+      bgCtx.beginPath();
+      for (let i = 0; i < nodes.length; i += 1) {
+        if (i % 3 !== 0) {
+          const a = nodes[i];
+          const radius = a.r + beatEnergy * 1.4;
+          bgCtx.moveTo(a.x + radius, a.y);
+          bgCtx.arc(a.x, a.y, radius, 0, Math.PI * 2);
+        }
+      }
+      bgCtx.fill();
+
+      bgCtx.fillStyle = palette.tertiary;
+      bgCtx.beginPath();
+      for (let i = 0; i < nodes.length; i += 3) {
+        const a = nodes[i];
+        const radius = a.r + beatEnergy * 1.4;
+        bgCtx.moveTo(a.x + radius, a.y);
+        bgCtx.arc(a.x, a.y, radius, 0, Math.PI * 2);
+      }
+      bgCtx.fill();
       bgCtx.globalAlpha = 1;
 
-      waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
-      const barCount = 8;
-      for (let k = 0; k < barCount; k += 1) {
-        const wave = isPlaying
-          ? 0.28 + Math.abs(Math.sin(now * 0.006 + k * 0.7)) * (0.45 + beatEnergy * 0.4)
-          : 0.16;
-        const h = wave * waveCanvas.height;
-        waveCtx.fillStyle = k % 2 === 0 ? palette.tertiary : palette.accent;
-        waveCtx.fillRect(k * 7, (waveCanvas.height - h) / 2, 4, h);
+      if (isPlaying) {
+        waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+        for (let k = 0; k < 8; k += 1) {
+          const wave = 0.28 + Math.abs(Math.sin(now * 0.006 + k * 0.7)) * 0.65;
+          const h = wave * waveCanvas.height;
+          waveCtx.fillStyle = k % 2 === 0 ? palette.tertiary : palette.accent;
+          waveCtx.fillRect(k * 7, (waveCanvas.height - h) / 2, 4, h);
+        }
       }
 
-      window.requestAnimationFrame(animate);
+      rafId = window.requestAnimationFrame(animate);
     }
 
-    window.requestAnimationFrame(animate);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && rafId === null) {
+        rafId = window.requestAnimationFrame(animate);
+      }
+    });
+
+    rafId = window.requestAnimationFrame(animate);
   </script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import gzip
 import os
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler
@@ -5,24 +6,53 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-ROUTES = {
-    '/': (BASE_DIR / 'index.html', 'text/html; charset=utf-8'),
-    '/index.html': (BASE_DIR / 'index.html', 'text/html; charset=utf-8'),
-    '/images/icon.jpg': (BASE_DIR / 'images' / 'icon.jpg', 'image/jpeg'),
-}
+
+
+def load_assets() -> dict[str, tuple[bytes, bytes | None, str, str]]:
+    html_raw = (BASE_DIR / 'index.html').read_bytes()
+    html_gz = gzip.compress(html_raw, compresslevel=6)
+    assets: dict[str, tuple[bytes, bytes | None, str, str]] = {
+        '/': (html_raw, html_gz, 'text/html; charset=utf-8', 'no-cache'),
+        '/index.html': (html_raw, html_gz, 'text/html; charset=utf-8', 'no-cache'),
+    }
+    icon_path = BASE_DIR / 'images' / 'icon.jpg'
+    if icon_path.is_file():
+        icon_raw = icon_path.read_bytes()
+        assets['/images/icon.jpg'] = (
+            icon_raw,
+            None,
+            'image/jpeg',
+            'public, max-age=86400',
+        )
+    return assets
+
+
+ASSETS = load_assets()
 
 
 class BlogHandler(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+
     def do_GET(self) -> None:
         path = self.path.split('?', 1)[0]
-        route = ROUTES.get(path)
-        if route is None or not route[0].is_file():
-            self.send_error(HTTPStatus.NOT_FOUND)
+        asset = ASSETS.get(path)
+        if asset is None:
+            self.send_response(HTTPStatus.NOT_FOUND)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
             return
-        file_path, content_type = route
-        body = file_path.read_bytes()
+
+        raw_body, gz_body, content_type, cache_control = asset
+        accepts_gzip = 'gzip' in self.headers.get('Accept-Encoding', '')
+        use_gzip = gz_body is not None and accepts_gzip
+        body = gz_body if use_gzip and gz_body is not None else raw_body
+
         self.send_response(HTTPStatus.OK)
         self.send_header('Content-Type', content_type)
+        self.send_header('Cache-Control', cache_control)
+        if use_gzip:
+            self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Vary', 'Accept-Encoding')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
